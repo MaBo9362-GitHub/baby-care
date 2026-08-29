@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#fff5f7">
+<meta name="app-version" content="2.4">
 <title>宝宝喂养助手</title>
 <style>
 :root{
@@ -164,6 +165,10 @@ input:focus{border-color:var(--pink)}
 .tabbar button.on{color:var(--pink); font-weight:700}
 /* toast */
 #toast{position:fixed; left:50%; bottom:110px; transform:translateX(-50%); background:rgba(0,0,0,.75); color:#fff; padding:9px 18px; border-radius:20px; font-size:13px; z-index:99; display:none; white-space:nowrap}
+#updBar{position:fixed; left:50%; transform:translateX(-50%); bottom:calc(96px + var(--safe-b)); z-index:9999;
+  background:rgba(0,0,0,.85); color:#fff; border-radius:14px; padding:11px 14px; font-size:13px;
+  display:flex; align-items:center; gap:10px; box-shadow:0 6px 18px rgba(0,0,0,.3); max-width:92%; white-space:nowrap}
+#updBar button{border:none; background:var(--pink); color:#fff; border-radius:8px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer}
 </style>
 </head>
 <body>
@@ -198,7 +203,7 @@ input:focus{border-color:var(--pink)}
     <div class="item"><div class="num" style="color:var(--green)" id="stSleep">0分</div><div class="cap">睡眠(今日)</div></div>
     <div class="item"><div class="num" style="color:var(--pink)" id="stBf">0</div><div class="cap">亲喂(分钟)</div></div>
     <div class="item"><div class="num" style="color:var(--blue)" id="stLastDiap">—</div><div class="cap">距上次尿布</div></div>
-    <div class="item"><div class="num" style="color:var(--orange)" id="stWt">—</div><div class="cap">体重(kg)</div></div>
+    <div class="item"><div class="num" style="color:var(--pink)" id="stLastFeed">—</div><div class="cap">距上次喝奶</div></div>
   </div>
 
   <div class="card">
@@ -777,6 +782,14 @@ function lastDiaperAgo(){
   if(mins<60) return mins+'分';
   return (mins/60).toFixed(1)+'时';
 }
+function lastFeedAgo(){
+  var last=lastFeed();
+  if(!last) return '—';
+  var mins=Math.floor((Date.now()-new Date(last).getTime())/60000);
+  if(mins<1) return '刚刚';
+  if(mins<60) return mins+'分';
+  return (mins/60).toFixed(1)+'时';
+}
 function renderToday(){
   var s=dayStats(todayStr());
   document.getElementById('stFeed').textContent=s.feed;
@@ -786,8 +799,7 @@ function renderToday(){
   document.getElementById('stSleep').textContent=fmtDurShort(sleepMinsDay(todayStr()));
   document.getElementById('stBf').textContent=s.bf;
   document.getElementById('stLastDiap').textContent=lastDiaperAgo();
-  var w=lastWeight();
-  document.getElementById('stWt').textContent=w?w:'—';
+  document.getElementById('stLastFeed').textContent=lastFeedAgo();
   /* 睡眠按钮状态 */
   var dozing=!!currentSleep();
   document.getElementById('sleepBtnTxt').textContent=dozing?'宝宝醒了':'宝宝睡了';
@@ -873,6 +885,10 @@ function lastFeed(){
   return last;
 }
 function renderTimer(){
+  /* 首页“距上次”两格随倒计时同步刷新 */
+  var lfEl=document.getElementById('stLastFeed'), ldEl=document.getElementById('stLastDiap');
+  if(lfEl) lfEl.textContent=lastFeedAgo();
+  if(ldEl) ldEl.textContent=lastDiaperAgo();
   var card=document.getElementById('timerCard'),
       tEl=document.getElementById('timerTime'),
       nEl=document.getElementById('timerNext'),
@@ -1039,6 +1055,39 @@ function toast(msg){
 initSet(); applyTheme(); renderBabyAge(); renderAll();
 setInterval(function(){ renderTimer(); renderToday(); }, 5000);
 renderTimer();
+
+/* ================= 版本更新检测 ================= */
+var APP_VERSION='2.4';
+function checkUpdate(){
+  fetch(location.origin + location.pathname, {cache:'no-store'}).then(function(r){
+    return r.text();
+  }).then(function(t){
+    var m = t.match(/app-version"\s+content="([\d.]+)"/);
+    if(m && m[1] !== APP_VERSION) showUpdBar(m[1]);
+  }).catch(function(){});
+}
+function showUpdBar(nv){
+  var old = document.getElementById('updBar');
+  if(old){ old.querySelector('span').textContent = '发现新版本 v' + nv; return; }
+  var b = document.createElement('div');
+  b.id = 'updBar';
+  b.innerHTML = '<span>发现新版本 v' + nv + '</span><button>立即更新</button>';
+  b.querySelector('button').onclick = function(){
+    try{ toast('正在更新…'); }catch(e){}
+    setTimeout(function(){
+      location.replace(location.origin + location.pathname + '?v=' + nv);
+    }, 300);
+  };
+  document.body.appendChild(b);
+}
+checkUpdate();
+setInterval(checkUpdate, 10 * 60 * 1000);
+document.addEventListener('visibilitychange', function(){
+  if(!document.hidden) setTimeout(checkUpdate, 800);
+});
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
 </script>
 </body>
 </html>
