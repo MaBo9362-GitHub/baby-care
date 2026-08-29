@@ -15,19 +15,27 @@
   --line:#f3e8ea; --radius:16px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
+body.dark{
+  --bg:#1c181b; --card:#272225; --text:#f0eaec; --sub:#a99ea3;
+  --pink-l:#3a272e; --blue-l:#22303a; --green-l:#20352d;
+  --line:#3a3237;
+}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
   background:var(--bg); color:var(--text); font-size:15px; line-height:1.5;
   max-width:520px; margin:0 auto; padding-bottom:calc(76px + var(--safe-b));
+  transition:background .25s;
 }
 .page{display:none; padding:14px 14px 8px}
 .page.active{display:block}
 /* ===== 顶部 ===== */
 .header{display:flex; align-items:center; justify-content:space-between; padding:16px 16px 6px}
 .header h1{font-size:19px; font-weight:700}
+.header .right{display:flex; align-items:center; gap:10px}
 .header .baby{font-size:12px; color:var(--sub)}
+#themeBtn{border:none; background:none; font-size:20px; cursor:pointer; padding:2px 4px; line-height:1}
 /* ===== 倒计时卡 ===== */
 .timer-card{
   background:linear-gradient(135deg,#f2789f,#f5999f 55%,#f7b3a0);
@@ -43,17 +51,19 @@ body{
 .quick{display:flex; gap:10px; margin-top:12px}
 .quick button{
   flex:1; border:none; border-radius:var(--radius); padding:16px 0 13px;
-  font-size:16px; font-weight:700; color:#fff; cursor:pointer;
+  font-size:15px; font-weight:700; color:#fff; cursor:pointer;
   box-shadow:0 4px 12px rgba(0,0,0,.10);
 }
 .quick button:active{transform:scale(.97)}
 .btn-feed{background:var(--pink)}
 .btn-diaper{background:var(--blue)}
+.btn-sleep{background:var(--green)}
+.btn-sleep.dozing{background:var(--orange)}
 .quick .ico{display:block; font-size:22px; margin-bottom:2px}
 /* ===== 今日概览 ===== */
 .today{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px}
 .today .item{background:var(--card); border-radius:14px; padding:12px 4px; text-align:center; border:1px solid var(--line)}
-.today .num{font-size:20px; font-weight:800; font-variant-numeric:tabular-nums}
+.today .num{font-size:19px; font-weight:800; font-variant-numeric:tabular-nums}
 .today .cap{font-size:11px; color:var(--sub); margin-top:1px}
 /* ===== 卡片通用 ===== */
 .card{background:var(--card); border-radius:var(--radius); border:1px solid var(--line); padding:14px; margin-top:12px}
@@ -65,13 +75,13 @@ body{
   border:1px solid var(--line); border-radius:14px; padding:11px 13px; margin-bottom:8px;
 }
 .rec .badge{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
-.b-feed{background:var(--pink-l)} .b-diaper{background:var(--blue-l)}
+.b-feed{background:var(--pink-l)} .b-diaper{background:var(--blue-l)} .b-sleep{background:var(--green-l)} .b-weight{background:var(--pink-l)}
 .rec .info{flex:1; min-width:0}
 .rec .t1{font-size:14px; font-weight:600}
 .rec .t2{font-size:12px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .rec .tm{font-size:12px; color:var(--sub); font-variant-numeric:tabular-nums}
-.rec .del{border:none;background:none;color:#ccc;font-size:18px;padding:6px;cursor:pointer}
-.rec .del.edit{font-size:17px;color:#bbb}
+.rec .del{border:none;background:none;color:var(--sub);font-size:18px;padding:6px;cursor:pointer}
+.rec .del.edit{font-size:17px}
 .rec .del:active{color:var(--pink)}
 .empty{text-align:center; color:var(--sub); padding:30px 0; font-size:13px}
 /* ===== 统计 ===== */
@@ -90,11 +100,14 @@ body{
 .bar{width:100%; max-width:26px; background:linear-gradient(180deg,#f2789f,#f7b3a0); border-radius:6px 6px 2px 2px; min-height:3px; position:relative}
 .bar span{position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:10px; color:var(--sub); white-space:nowrap}
 .bar-col .d{font-size:10px; color:var(--sub)}
+.wt-add{display:flex; gap:8px; align-items:center; margin-bottom:6px}
+.wt-add input{flex:1}
+.wt-add span{color:var(--sub); font-size:13px}
 /* ===== 表单弹层 ===== */
-.mask{position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; z-index:50; align-items:flex-end; justify-content:center}
+.mask{position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; z-index:50; align-items:flex-end; justify-content:center}
 .mask.show{display:flex}
 .sheet{
-  background:#fff; width:100%; max-width:520px; border-radius:20px 20px 0 0;
+  background:var(--card); width:100%; max-width:520px; border-radius:20px 20px 0 0;
   padding:18px 16px calc(20px + var(--safe-b)); animation:up .22s ease;
 }
 @keyframes up{from{transform:translateY(40px);opacity:.5}}
@@ -102,7 +115,7 @@ body{
 .f-label{font-size:13px; color:var(--sub); margin:12px 0 6px}
 .seg{display:flex; gap:8px; flex-wrap:wrap}
 .seg button{
-  border:1.5px solid var(--line); background:#fff; border-radius:10px;
+  border:1.5px solid var(--line); background:var(--card); border-radius:10px;
   padding:9px 14px; font-size:14px; color:var(--text); cursor:pointer;
 }
 .seg button.on{border-color:var(--pink); background:var(--pink-l); color:var(--pink); font-weight:700}
@@ -110,13 +123,15 @@ body{
 .row2>div{flex:1}
 input[type=number],input[type=text],input[type=time],input[type=datetime-local]{
   width:100%; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px;
-  font-size:16px; font-family:inherit; background:#fff; color:var(--text); outline:none;
+  font-size:16px; font-family:inherit; background:var(--card); color:var(--text); outline:none;
 }
 input:focus{border-color:var(--pink)}
 .stepper{display:flex; align-items:center; gap:0; border:1.5px solid var(--line); border-radius:10px; overflow:hidden}
 .stepper button{flex:0 0 46px; border:none; background:var(--pink-l); color:var(--pink); font-size:20px; height:44px; cursor:pointer}
 .stepper input{border:none; border-radius:0; text-align:center; height:44px}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+#feedTimerBtn{width:100%; margin-top:10px; padding:11px 0; font-size:14px}
+#feedTimerBtn.timing{border-color:var(--pink); color:var(--pink); font-weight:700}
 .sheet .ok{
   width:100%; margin-top:18px; border:none; background:var(--pink); color:#fff;
   border-radius:12px; padding:14px 0; font-size:16px; font-weight:700; cursor:pointer;
@@ -126,19 +141,19 @@ input:focus{border-color:var(--pink)}
 .set-row{display:flex; justify-content:space-between; align-items:center; padding:13px 2px; border-bottom:1px solid var(--line); font-size:14px}
 .set-row:last-child{border-bottom:none}
 .set-row .desc{font-size:12px; color:var(--sub)}
-.set-row select{border:1.5px solid var(--line); border-radius:8px; padding:6px 8px; font-size:14px; background:#fff; font-family:inherit}
+.set-row select{border:1.5px solid var(--line); border-radius:8px; padding:6px 8px; font-size:14px; background:var(--card); color:var(--text); font-family:inherit}
 .switch{position:relative; width:48px; height:28px; flex-shrink:0}
 .switch input{opacity:0; width:0; height:0}
-.slider{position:absolute; inset:0; background:#ddd; border-radius:14px; transition:.2s; cursor:pointer}
+.slider{position:absolute; inset:0; background:#555; border-radius:14px; transition:.2s; cursor:pointer}
 .slider:before{content:""; position:absolute; width:22px; height:22px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.2s}
 .switch input:checked+.slider{background:var(--green)}
 .switch input:checked+.slider:before{transform:translateX(20px)}
-.btn-sm{border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:8px 14px; font-size:13px; color:var(--text); cursor:pointer}
-.btn-sm.warn{color:#e05d5d; border-color:#f3d6d6}
+.btn-sm{border:1.5px solid var(--line); background:var(--card); border-radius:10px; padding:8px 14px; font-size:13px; color:var(--text); cursor:pointer}
+.btn-sm.warn{color:#e05d5d; border-color:#e0a0a0}
 /* ===== 底部导航 ===== */
 .tabbar{
   position:fixed; bottom:0; left:0; right:0; max-width:520px; margin:0 auto;
-  background:#fff; border-top:1px solid var(--line); display:flex;
+  background:var(--card); border-top:1px solid var(--line); display:flex;
   padding:8px 0 calc(8px + var(--safe-b)); z-index:40;
 }
 .tabbar button{
@@ -156,7 +171,10 @@ input:focus{border-color:var(--pink)}
 <!-- ========== 首页 ========== -->
 <div class="header">
   <h1>🍼 宝宝喂养助手</h1>
-  <div class="baby" id="babyAge"></div>
+  <div class="right">
+    <div class="baby" id="babyAge"></div>
+    <button id="themeBtn" onclick="toggleTheme()" title="日间/夜间模式">🌙</button>
+  </div>
 </div>
 
 <div id="page-home" class="page active">
@@ -169,6 +187,7 @@ input:focus{border-color:var(--pink)}
   <div class="quick">
     <button class="btn-feed" onclick="openFeed()"><span class="ico">🍼</span>记一次喂奶</button>
     <button class="btn-diaper" onclick="openDiaper()"><span class="ico">🧷</span>换尿布</button>
+    <button class="btn-sleep" id="sleepBtn" onclick="tapSleep()"><span class="ico">😴</span><span id="sleepBtnTxt">宝宝睡了</span></button>
   </div>
 
   <div class="today">
@@ -176,6 +195,10 @@ input:focus{border-color:var(--pink)}
     <div class="item"><div class="num" style="color:var(--orange)" id="stMl">0</div><div class="cap">奶量(ml)</div></div>
     <div class="item"><div class="num" style="color:var(--blue)" id="stPee">0</div><div class="cap">小便(次)</div></div>
     <div class="item"><div class="num" style="color:var(--green)" id="stPoo">0</div><div class="cap">大便(次)</div></div>
+    <div class="item"><div class="num" style="color:var(--green)" id="stSleep">0分</div><div class="cap">睡眠(今日)</div></div>
+    <div class="item"><div class="num" style="color:var(--pink)" id="stBf">0</div><div class="cap">亲喂(分钟)</div></div>
+    <div class="item"><div class="num" style="color:var(--blue)" id="stLastDiap">—</div><div class="cap">距上次尿布</div></div>
+    <div class="item"><div class="num" style="color:var(--orange)" id="stWt">—</div><div class="cap">体重(kg)</div></div>
   </div>
 
   <div class="card">
@@ -204,6 +227,15 @@ input:focus{border-color:var(--pink)}
   </div>
   <div class="card"><h3>近7天喂奶量 (ml)</h3><div class="bar-wrap" id="bar7"></div></div>
   <div class="card"><h3>近7天汇总</h3><div id="stat7"></div></div>
+  <div class="card">
+    <h3>⚖️ 体重记录</h3>
+    <div class="wt-add">
+      <input type="number" id="wtInput" step="0.01" inputmode="decimal" placeholder="如 3.55">
+      <span>kg</span>
+      <button class="btn-sm" onclick="addWeight()">记录</button>
+    </div>
+    <div id="wtList"></div>
+  </div>
 </div>
 
 <!-- ========== 设置页 ========== -->
@@ -220,6 +252,14 @@ input:focus{border-color:var(--pink)}
         <option value="1.5">1.5 小时</option><option value="2">2 小时</option>
         <option value="2.5">2.5 小时</option><option value="3" selected>3 小时</option>
         <option value="3.5">3.5 小时</option><option value="4">4 小时</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div>外观模式<div class="desc">夜间喂奶建议夜间模式</div></div>
+      <select id="setTheme" onchange="DB.set.theme=this.value;persist();applyTheme()">
+        <option value="auto" selected>跟随系统</option>
+        <option value="light">日间</option>
+        <option value="dark">夜间</option>
       </select>
     </div>
     <div class="set-row">
@@ -259,6 +299,7 @@ input:focus{border-color:var(--pink)}
     <b style="color:var(--text)">⚠️ 苹果手机注意</b><br>
     iPhone 上 Safari 浏览器和桌面图标是两个独立的存储空间，数据互不相通。请<b>固定从桌面图标进入</b>使用，不要有时用 Safari 有时用图标。
   </div>
+  <div style="text-align:center; color:var(--sub); font-size:11px; padding:8px 0 4px">宝宝喂养助手 v2.0</div>
 </div>
 
 <!-- ========== 底部导航 ========== -->
@@ -298,12 +339,13 @@ input:focus{border-color:var(--pink)}
         </div>
       </div>
     </div>
+    <button type="button" class="btn-sm" id="feedTimerBtn" onclick="toggleFeedTimer()">⏱ 亲喂计时（边喂边计，点我开始）</button>
     <div class="f-label">时间</div>
     <input type="datetime-local" id="feedTime">
     <div class="f-label">备注 (选填)</div>
     <input type="text" id="feedNote" placeholder="例如：吃完睡着了 / 吐了一点">
     <button class="ok" onclick="saveFeed()">保 存</button>
-    <button class="cancel" onclick="closeSheet('maskFeed')">取消</button>
+    <button class="cancel" onclick="resetFeedTimer();closeSheet('maskFeed')">取消</button>
   </div>
 </div>
 
@@ -318,8 +360,8 @@ input:focus{border-color:var(--pink)}
       <button data-v="都有">两者都有</button>
       <button data-v="干净">干爽</button>
     </div>
-    <div class="f-label">大便性状 (选填，观察宝宝消化情况)</div>
-    <div class="seg" id="pooType">
+    <div class="f-label">大便性状 (可多选，观察宝宝消化情况)</div>
+    <div class="seg multi" id="pooType">
       <button data-v="正常金黄">正常金黄</button>
       <button data-v="偏绿">偏绿</button>
       <button data-v="偏稀">偏稀</button>
@@ -332,6 +374,21 @@ input:focus{border-color:var(--pink)}
     <input type="text" id="diaperNote" placeholder="例如：红屁屁涂了护臀膏">
     <button class="ok" onclick="saveDiaper()">保 存</button>
     <button class="cancel" onclick="closeSheet('maskDiaper')">取消</button>
+  </div>
+</div>
+
+<!-- ========== 睡眠弹层 ========== -->
+<div class="mask" id="maskSleep">
+  <div class="sheet">
+    <h3>😴 睡眠记录</h3>
+    <div class="f-label">睡下时间</div>
+    <input type="datetime-local" id="sleepStart">
+    <div class="f-label">醒来时间（留空 = 还在睡）</div>
+    <input type="datetime-local" id="sleepEnd">
+    <div class="f-label">备注 (选填)</div>
+    <input type="text" id="sleepNote" placeholder="例如：抱睡 / 落地醒 / 夜觉">
+    <button class="ok" onclick="saveSleep()">保 存</button>
+    <button class="cancel" onclick="closeSheet('maskSleep')">取消</button>
   </div>
 </div>
 
@@ -353,6 +410,35 @@ function fmtDate(iso){ return iso.slice(5,10).replace('-','月')+'日'; }
 function todayStr(){ return nowLocal().slice(0,10); }
 function daysAgoStr(n){ var d=new Date(); d.setDate(d.getDate()-n); var p=function(x){return (x<10?'0':'')+x};
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+function recTs(r){ return r.time || r.start || ''; }
+function fmtDur(mins){
+  if(!mins||mins<1) return '0分钟';
+  var h=Math.floor(mins/60), m=mins%60;
+  return (h?h+'小时':'')+(m?m+'分钟':(h?'':'0分钟'));
+}
+function fmtDurShort(mins){
+  if(!mins||mins<1) return '0分';
+  var h=Math.floor(mins/60), m=mins%60;
+  return h? h+'时'+(m?m+'分':'') : m+'分';
+}
+
+/* ================= 主题（夜间模式） ================= */
+function applyTheme(){
+  var t=DB.set.theme||'auto';
+  var dark = t==='dark' || (t==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.body.classList.toggle('dark',dark);
+  var b=document.getElementById('themeBtn'); if(b) b.textContent=dark?'☀️':'🌙';
+}
+function toggleTheme(){
+  var t=DB.set.theme||'auto';
+  var darkNow = t==='dark' || (t==='auto' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  DB.set.theme = darkNow?'light':'dark';
+  persist(); applyTheme(); syncThemeSelect();
+}
+function syncThemeSelect(){ var s=document.getElementById('setTheme'); if(s) s.value=DB.set.theme||'auto'; }
+if(window.matchMedia){
+  try{ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){ if((DB.set.theme||'auto')==='auto') applyTheme(); }); }catch(e){}
+}
 
 /* ================= 设置 ================= */
 function saveSet(){
@@ -366,6 +452,7 @@ function initSet(){
   if(s.birthday) document.getElementById('setBirthday').value=s.birthday;
   if(s.interval) document.getElementById('setInterval').value=String(s.interval);
   if(typeof s.sound==='boolean') document.getElementById('setSound').checked=s.sound;
+  syncThemeSelect();
 }
 function renderBabyAge(){
   var b=DB.set.birthday, el=document.getElementById('babyAge');
@@ -397,6 +484,7 @@ function setSeg(id,val){
 }
 function openFeed(rec){
   editingId=rec?rec.id:null;
+  resetFeedTimer();
   document.querySelector('#maskFeed h3').textContent=rec?'编辑喂奶':'记录喂奶';
   document.getElementById('feedTime').value=rec?rec.time:nowLocal();
   document.getElementById('feedMl').value=rec?(rec.ml||0):60;
@@ -411,28 +499,75 @@ function openDiaper(rec){
   document.getElementById('diaperTime').value=rec?rec.time:nowLocal();
   document.getElementById('diaperNote').value=rec?(rec.note||''):'';
   if(!setSeg('diaperType',rec?rec.way:'小便')) setSeg('diaperType','小便');
-  setSeg('pooType',rec?(rec.poo||''):'');
+  setSegMulti('pooType',rec?(rec.poo||''):'');
   document.getElementById('maskDiaper').classList.add('show');
+}
+function openSleep(rec){
+  editingId=rec?rec.id:null;
+  document.querySelector('#maskSleep h3').textContent=rec?'编辑睡眠':'补记睡眠';
+  document.getElementById('sleepStart').value=rec?rec.start:nowLocal();
+  document.getElementById('sleepEnd').value=rec?(rec.end||''):'';
+  document.getElementById('sleepNote').value=rec?(rec.note||''):'';
+  document.getElementById('maskSleep').classList.add('show');
 }
 function editRec(id){
   var rec=null;
   for(var i=0;i<DB.recs.length;i++){ if(DB.recs[i].id===id){ rec=DB.recs[i]; break; } }
   if(!rec) return;
-  if(rec.type==='feed') openFeed(rec); else openDiaper(rec);
+  if(rec.type==='feed') openFeed(rec);
+  else if(rec.type==='sleep') openSleep(rec);
+  else if(rec.type==='weight') editWeight(id);
+  else openDiaper(rec);
 }
 function closeSheet(id){ document.getElementById(id).classList.remove('show'); }
 document.querySelectorAll('.mask').forEach(function(m){
   m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('show'); });
 });
 function segVal(id){ var b=document.querySelector('#'+id+' button.on'); return b?b.dataset.v:''; }
+function segVals(id){ var vs=[]; document.querySelectorAll('#'+id+' button.on').forEach(function(x){vs.push(x.dataset.v)}); return vs; }
+function setSegMulti(id,str){
+  var sel=(str||'').split(/[、,，]/);
+  document.querySelectorAll('#'+id+' button').forEach(function(x){
+    x.classList.toggle('on', sel.indexOf(x.dataset.v)>=0);
+  });
+}
 document.querySelectorAll('.seg').forEach(function(seg){
   seg.addEventListener('click',function(e){
     var b=e.target.closest('button'); if(!b) return;
+    if(seg.classList.contains('multi')){ b.classList.toggle('on'); return; }
     seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
     b.classList.add('on');
   });
 });
 function stepNum(id,d){ var el=document.getElementById(id); var v=parseInt(el.value||0)+d; el.value=Math.max(0,v); }
+
+/* ================= 亲喂计时器 ================= */
+var ftStart=null, ftInt=null;
+function toggleFeedTimer(){
+  var btn=document.getElementById('feedTimerBtn');
+  if(ftStart){
+    var mins=Math.max(1,Math.round((Date.now()-ftStart)/60000));
+    document.getElementById('feedMin').value=mins;
+    clearInterval(ftInt); ftInt=null; ftStart=null;
+    btn.classList.remove('timing');
+    btn.textContent='⏱ 亲喂计时（边喂边计，点我开始）';
+    toast('已计入时长 '+mins+' 分钟');
+  }else{
+    ftStart=Date.now();
+    btn.classList.add('timing');
+    ftInt=setInterval(function(){
+      var s=Math.floor((Date.now()-ftStart)/1000);
+      btn.textContent='⏹ 停止计时 '+Math.floor(s/60)+':'+('0'+(s%60)).slice(-2);
+    },500);
+    toast('计时开始，喂完点「停止计时」');
+  }
+}
+function resetFeedTimer(){
+  if(ftInt){ clearInterval(ftInt); ftInt=null; }
+  ftStart=null;
+  var b=document.getElementById('feedTimerBtn');
+  if(b){ b.classList.remove('timing'); b.textContent='⏱ 亲喂计时（边喂边计，点我开始）'; }
+}
 
 /* ================= 保存记录 ================= */
 function saveFeed(){
@@ -449,12 +584,12 @@ function saveFeed(){
   }else{
     rec.id=Date.now(); DB.recs.push(rec);
   }
-  persist(); closeSheet('maskFeed');
+  persist(); resetFeedTimer(); closeSheet('maskFeed');
   resetRemind(); renderAll(); toast('已保存 ✓');
 }
 function saveDiaper(){
   var rec={ type:'diaper', way:segVal('diaperType'),
-    poo:segVal('pooType'),
+    poo:segVals('pooType').join('、'),
     time:document.getElementById('diaperTime').value||nowLocal(),
     note:document.getElementById('diaperNote').value.trim(),
     u:Date.now() };
@@ -465,6 +600,22 @@ function saveDiaper(){
     rec.id=Date.now(); DB.recs.push(rec);
   }
   persist(); closeSheet('maskDiaper');
+  renderAll(); toast('已保存 ✓');
+}
+function saveSleep(){
+  var start=document.getElementById('sleepStart').value,
+      end=document.getElementById('sleepEnd').value,
+      note=document.getElementById('sleepNote').value.trim();
+  if(!start){ toast('请填写睡下时间'); return; }
+  if(end && end<start){ toast('醒来时间不能早于睡下时间'); return; }
+  var rec={ type:'sleep', start:start, end:end||null, note:note, u:Date.now() };
+  if(editingId!==null){
+    var f=findRec(editingId); if(f){ for(var k in rec) f[k]=rec[k]; }
+    editingId=null;
+  }else{
+    rec.id=Date.now(); DB.recs.push(rec);
+  }
+  persist(); closeSheet('maskSleep');
   renderAll(); toast('已保存 ✓');
 }
 function findRec(id){
@@ -480,31 +631,106 @@ function delRec(id){
   persist(); renderAll();
 }
 
+/* ================= 睡眠 ================= */
+function sleepMins(s){
+  var end=s.end? new Date(s.end).getTime() : Date.now();
+  return Math.max(0, Math.round((end-new Date(s.start).getTime())/60000));
+}
+function currentSleep(){
+  var found=null;
+  DB.recs.forEach(function(r){ if(r.type==='sleep' && !r.end){ if(!found||r.start>found.start) found=r; } });
+  return found;
+}
+function sleepMinsDay(day){
+  var total=0;
+  DB.recs.forEach(function(r){
+    if(r.type==='sleep' && r.start.slice(0,10)===day) total+=sleepMins(r);
+  });
+  return total;
+}
+function tapSleep(){
+  var s=currentSleep();
+  if(s){
+    s.end=nowLocal(); s.u=Date.now();
+    persist(); renderAll();
+    toast('醒了，这一觉睡了 '+fmtDur(sleepMins(s)));
+  }else{
+    DB.recs.push({ id:Date.now(), type:'sleep', start:nowLocal(), end:null, note:'', u:Date.now() });
+    persist(); renderAll();
+    toast('宝宝睡下了 😴 点同一个按钮记醒来');
+  }
+}
+
+/* ================= 体重 ================= */
+function addWeight(){
+  var el=document.getElementById('wtInput');
+  var kg=parseFloat(el.value);
+  if(!kg||kg<=0||kg>15){ toast('请输入合理体重（kg）'); return; }
+  DB.recs.push({ id:Date.now(), type:'weight', kg:Math.round(kg*1000)/1000, time:nowLocal(), u:Date.now(), note:'' });
+  el.value='';
+  persist(); renderAll(); toast('已记录 '+kg+' kg ✓');
+}
+function editWeight(id){
+  var r=findRec(id); if(!r) return;
+  var v=prompt('修改体重 (kg)：', r.kg);
+  if(v===null) return;
+  v=parseFloat(v);
+  if(!v||v<=0||v>15){ toast('体重数值不合理'); return; }
+  r.kg=Math.round(v*1000)/1000; r.u=Date.now();
+  persist(); renderAll(); toast('已修改 ✓');
+}
+function lastWeight(){
+  var w=null;
+  DB.recs.forEach(function(r){ if(r.type==='weight' && (!w||r.time>w.time)) w=r; });
+  return w?w.kg:null;
+}
+function renderWeight(){
+  var el=document.getElementById('wtList'); if(!el) return;
+  var ws=DB.recs.filter(function(r){return r.type==='weight'}).sort(function(a,b){return b.time.localeCompare(a.time);});
+  if(!ws.length){ el.innerHTML='<div style="color:var(--sub);font-size:13px;text-align:center;padding:6px 0">还没有体重记录，儿保/在家测完填上面即可</div>'; return; }
+  var html='';
+  for(var i=0;i<ws.length;i++){
+    var d=(i+1<ws.length)? Math.round((ws[i].kg-ws[i+1].kg)*1000) : null;
+    html+='<div class="stat-row"><span>'+ws[i].time.slice(0,10)+
+      ' <a href="javascript:void(0)" style="color:var(--pink)" onclick="editWeight('+ws[i].id+')">✎</a></span>'+
+      '<b>'+ws[i].kg+' kg'+(d!==null?'（'+(d>=0?'+':'')+d+'g）':'')+'</b></div>';
+  }
+  el.innerHTML=html;
+}
+
 /* ================= 渲染 ================= */
 function feedIcon(way){
-  if(way.indexOf('母乳')===0) return '🤱';
-  if(way==='吸出瓶喂') return '🍼';
+  if(way && way.indexOf('母乳')===0) return '🤱';
   return '🍼';
 }
 function recHtml(r){
-  var badge, t1, t2;
+  var badge, t1, t2, tm;
   if(r.type==='feed'){
     badge='<div class="badge b-feed">'+feedIcon(r.way)+'</div>';
     t1=r.way+(r.ml?' · '+r.ml+'ml':'')+(r.mins?' · '+r.mins+'分钟':'');
-    t2=r.note||'';
+    t2=r.note||''; tm=fmtTime(r.time);
+  }else if(r.type==='sleep'){
+    badge='<div class="badge b-sleep">😴</div>';
+    t1='睡眠 '+fmtDur(sleepMins(r))+(r.end?'':'（睡觉中）');
+    t2=(r.start.slice(11,16)+' → '+(r.end?r.end.slice(11,16):'…'))+(r.note?' · '+r.note:'');
+    tm=fmtTime(r.start);
+  }else if(r.type==='weight'){
+    badge='<div class="badge b-weight">⚖️</div>';
+    t1='体重 '+r.kg+' kg';
+    t2=r.note||''; tm=fmtTime(r.time);
   }else{
     badge='<div class="badge b-diaper">'+(r.way==='大便'?'💩':'🧷')+'</div>';
     t1='换尿布 · '+r.way+(r.poo?' · '+r.poo:'');
-    t2=r.note||'';
+    t2=r.note||''; tm=fmtTime(r.time);
   }
   return '<div class="rec" onclick="editRec('+r.id+')">'+badge+
     '<div class="info"><div class="t1">'+t1+'</div>'+(t2?'<div class="t2">'+esc(t2)+'</div>':'')+'</div>'+
-    '<div class="tm">'+fmtTime(r.time)+'</div>'+
+    '<div class="tm">'+tm+'</div>'+
     '<button class="del edit" onclick="event.stopPropagation();editRec('+r.id+')">✎</button>'+
     '<button class="del" onclick="event.stopPropagation();delRec('+r.id+')">✕</button></div>';
 }
-function esc(s){ return s.replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
-function recsSorted(){ return DB.recs.slice().sort(function(a,b){return b.time.localeCompare(a.time);}); }
+function esc(s){ return String(s).replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
+function recsSorted(){ return DB.recs.slice().sort(function(a,b){return recTs(b).localeCompare(recTs(a));}); }
 
 function renderRecent(){
   var list=recsSorted().slice(0,6), el=document.getElementById('recentList');
@@ -515,7 +741,7 @@ function renderLog(){
   if(!recs.length){ el.innerHTML='<div class="empty">还没有记录</div>'; return; }
   var curDay='';
   recs.forEach(function(r){
-    var d=r.time.slice(0,10);
+    var d=recTs(r).slice(0,10);
     if(d!==curDay){ curDay=d; html+='<div class="day-title">'+dayTitle(d)+'</div>'; }
     html+=recHtml(r);
   });
@@ -528,13 +754,28 @@ function dayTitle(d){
   return fmtDate(d);
 }
 function dayStats(day){
-  var s={feed:0,ml:0,pee:0,poo:0};
+  var s={feed:0,ml:0,pee:0,poo:0,bf:0};
   DB.recs.forEach(function(r){
-    if(r.time.slice(0,10)!==day) return;
-    if(r.type==='feed'){ s.feed++; s.ml+=r.ml||0; }
-    else{ if(r.way==='小便'||r.way==='都有') s.pee++; if(r.way==='大便'||r.way==='都有') s.poo++; }
+    if(r.type!=='feed'&&r.type!=='diaper') return;
+    if(!r.time||r.time.slice(0,10)!==day) return;
+    if(r.type==='feed'){
+      s.feed++; s.ml+=r.ml||0;
+      if(r.way==='母乳(左)'||r.way==='母乳(右)') s.bf+=r.mins||0;
+    }else{
+      if(r.way==='小便'||r.way==='都有') s.pee++;
+      if(r.way==='大便'||r.way==='都有') s.poo++;
+    }
   });
   return s;
+}
+function lastDiaperAgo(){
+  var last=null;
+  DB.recs.forEach(function(r){ if(r.type==='diaper'&&(!last||r.time>last)) last=r.time; });
+  if(!last) return '—';
+  var mins=Math.floor((Date.now()-new Date(last).getTime())/60000);
+  if(mins<1) return '刚刚';
+  if(mins<60) return mins+'分';
+  return (mins/60).toFixed(1)+'时';
 }
 function renderToday(){
   var s=dayStats(todayStr());
@@ -542,30 +783,43 @@ function renderToday(){
   document.getElementById('stMl').textContent=s.ml;
   document.getElementById('stPee').textContent=s.pee;
   document.getElementById('stPoo').textContent=s.poo;
+  document.getElementById('stSleep').textContent=fmtDurShort(sleepMinsDay(todayStr()));
+  document.getElementById('stBf').textContent=s.bf;
+  document.getElementById('stLastDiap').textContent=lastDiaperAgo();
+  var w=lastWeight();
+  document.getElementById('stWt').textContent=w?w:'—';
+  /* 睡眠按钮状态 */
+  var dozing=!!currentSleep();
+  document.getElementById('sleepBtnTxt').textContent=dozing?'宝宝醒了':'宝宝睡了';
+  document.getElementById('sleepBtn').classList.toggle('dozing',dozing);
 }
 function renderStat(){
   var s=dayStats(todayStr());
   document.getElementById('statToday').innerHTML=
     '<div class="stat-row"><span>喂奶次数</span><b>'+s.feed+' 次</b></div>'+
     '<div class="stat-row"><span>总奶量</span><b>'+s.ml+' ml</b></div>'+
+    '<div class="stat-row"><span>亲喂时长</span><b>'+fmtDur(s.bf)+'</b></div>'+
+    '<div class="stat-row"><span>睡眠时长</span><b>'+fmtDur(sleepMinsDay(todayStr()))+'</b></div>'+
     '<div class="stat-row"><span>小便次数</span><b>'+s.pee+' 次</b></div>'+
     '<div class="stat-row"><span>大便次数</span><b>'+s.poo+' 次</b></div>';
   // 近7天柱状图
   var days=[], i, html='', max=1;
-  for(i=6;i>=0;i--){ var ds=daysAgoStr(i); var st=dayStats(ds); days.push({d:ds,ml:st.ml,feed:st.feed,pee:st.pee,poo:st.poo}); if(st.ml>max)max=st.ml; }
+  for(i=6;i>=0;i--){ var ds=daysAgoStr(i); var st=dayStats(ds); st.d=ds; st.sleep=sleepMinsDay(ds); days.push(st); if(st.ml>max)max=st.ml; }
   days.forEach(function(x){
     var h=Math.round(x.ml/max*80);
     html+='<div class="bar-col"><div class="bar" style="height:'+Math.max(h,3)+'px"><span>'+(x.ml||'')+'</span></div><div class="d">'+x.d.slice(5).replace('-','/')+'</div></div>';
   });
   document.getElementById('bar7').innerHTML=html;
-  var tf=0,tm=0,tp=0,tpo=0;
-  days.forEach(function(x){tf+=x.feed;tm+=x.ml;tp+=x.pee;tpo+=x.poo;});
+  var tf=0,tm=0,tp=0,tpo=0,tbf=0,tsl=0;
+  days.forEach(function(x){tf+=x.feed;tm+=x.ml;tp+=x.pee;tpo+=x.poo;tbf+=x.bf;tsl+=x.sleep;});
   document.getElementById('stat7').innerHTML=
     '<div class="stat-row"><span>喂奶次数</span><b>'+tf+' 次（日均 '+(tf/7).toFixed(1)+'）</b></div>'+
     '<div class="stat-row"><span>总奶量</span><b>'+tm+' ml（日均 '+Math.round(tm/7)+'）</b></div>'+
+    '<div class="stat-row"><span>亲喂时长</span><b>'+fmtDur(tbf)+'（日均 '+Math.round(tbf/7)+' 分钟）</b></div>'+
+    '<div class="stat-row"><span>睡眠时长</span><b>'+fmtDur(tsl)+'（日均 '+fmtDurShort(Math.round(tsl/7))+'）</b></div>'+
     '<div class="stat-row"><span>小便次数</span><b>'+tp+' 次</b></div>'+
     '<div class="stat-row"><span>大便次数</span><b>'+tpo+' 次</b></div>';
-  renderWayStat();
+  renderWayStat(); renderWeight();
 }
 /* ===== 按喂养方式统计 ===== */
 var wayRange='today';
@@ -586,7 +840,7 @@ function renderWayStat(){
   var st={}; WAYS.forEach(function(w){ st[w]={cnt:0,ml:0,mins:0}; });
   var total=0;
   DB.recs.forEach(function(r){
-    if(r.type!=='feed' || days.indexOf(r.time.slice(0,10))<0) return;
+    if(r.type!=='feed' || !r.time || days.indexOf(r.time.slice(0,10))<0) return;
     if(!st[r.way]) st[r.way]={cnt:0,ml:0,mins:0};
     st[r.way].cnt++; st[r.way].ml+=r.ml||0; st[r.way].mins+=r.mins||0;
     total++;
@@ -615,7 +869,7 @@ var reminded=false;
 function resetRemind(){ reminded=false; }
 function lastFeed(){
   var last=null;
-  DB.recs.forEach(function(r){ if(r.type==='feed' && (!last || r.time>last)) last=r.time; });
+  DB.recs.forEach(function(r){ if(r.type==='feed' && r.time && (!last || r.time>last)) last=r.time; });
   return last;
 }
 function renderTimer(){
@@ -677,11 +931,17 @@ document.addEventListener('visibilitychange',function(){
 /* ================= 导出/清空 ================= */
 function exportCSV(){
   if(!DB.recs.length){ toast('暂无记录'); return; }
-  var rows=[['时间','类型','方式','奶量ml','时长分钟','大便性状','备注']];
-  DB.recs.slice().sort(function(a,b){return a.time.localeCompare(b.time)}).forEach(function(r){
-    rows.push([r.time.replace('T',' '), r.type==='feed'?'喂奶':'换尿布', r.way||'',
-      r.type==='feed'?(r.ml||''):'', r.type==='feed'?(r.mins||''):'',
-      r.poo||'', r.note||'']);
+  var rows=[['时间','类型','详情','奶量ml','时长分钟','体重kg','大便性状','备注']];
+  DB.recs.slice().sort(function(a,b){return recTs(a).localeCompare(recTs(b))}).forEach(function(r){
+    if(r.type==='feed'){
+      rows.push([r.time.replace('T',' '),'喂奶',r.way||'',r.ml||'',r.mins||'','','',r.note||'']);
+    }else if(r.type==='diaper'){
+      rows.push([r.time.replace('T',' '),'换尿布',r.way||'','','','',r.poo||'',r.note||'']);
+    }else if(r.type==='sleep'){
+      rows.push([r.start.replace('T',' '),'睡眠',(r.end?r.end.replace('T',' '):'睡觉中'),'',sleepMins(r),'','',r.note||'']);
+    }else if(r.type==='weight'){
+      rows.push([r.time.replace('T',' '),'体重','','','',r.kg,'',r.note||'']);
+    }
   });
   var csv='\uFEFF'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
   var a=document.createElement('a');
@@ -701,9 +961,24 @@ function exportJSON(){
   var data={ app:'babycare', v:1, exported:new Date().toISOString(),
     recs:DB.recs, del:DB.del||[],
     set:{ birthday:DB.set.birthday||'', interval:DB.set.interval||3 } };
+  var name='宝宝喂养备份_'+todayStr()+'.json';
+  var blob=new Blob([JSON.stringify(data)],{type:'application/json'});
+  /* iPhone 优先走系统分享面板，可「存储到文件」 */
+  try{
+    var file=new File([blob],name,{type:'application/json'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file],title:'宝宝喂养备份'})
+        .then(function(){toast('已分享，记得选「存储到文件」')})
+        .catch(function(e){ if(e && e.name!=='AbortError') fallbackDownload(blob,name); });
+      return;
+    }
+  }catch(e){}
+  fallbackDownload(blob,name);
+}
+function fallbackDownload(blob,name){
   var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
-  a.download='宝宝喂养备份_'+todayStr()+'.json'; a.click();
+  a.href=URL.createObjectURL(blob);
+  a.download=name; a.click();
   toast('备份已导出，发给另一台手机即可');
 }
 function importJSON(input){
@@ -733,11 +1008,11 @@ function mergeData(data){
     if(delMap[r.id] && delMap[r.id]>=ru(r)) continue;
     map[r.id]=r;
   }
-  /* 3. 合并导入记录：新增或更新 */
+  /* 3. 合并导入记录：新增或更新（time 或 start 至少有一个） */
   var added=0, updated=0;
   for(i=0;i<data.recs.length;i++){
     r=data.recs[i];
-    if(!r||!r.id||!r.time) continue;
+    if(!r||!r.id||!(r.time||r.start)) continue;
     if(delMap[r.id] && delMap[r.id]>=ru(r)) continue;
     var local=map[r.id];
     if(!local){ map[r.id]=r; added++; }
@@ -761,8 +1036,8 @@ function toast(msg){
 }
 
 /* ================= 启动 ================= */
-initSet(); renderBabyAge(); renderAll();
-setInterval(renderTimer, 5000);
+initSet(); applyTheme(); renderBabyAge(); renderAll();
+setInterval(function(){ renderTimer(); renderToday(); }, 5000);
 renderTimer();
 </script>
 </body>
