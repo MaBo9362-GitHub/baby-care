@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#fff5f7">
+<title>宝宝喂养助手</title>
+<style>
+:root{
+  --bg:#fff8f9; --card:#ffffff; --text:#3a3336; --sub:#9b8f93;
+  --pink:#f2789f; --pink-l:#fdeef3; --blue:#5b9bd5; --blue-l:#eaf3fb;
+  --green:#5bb894; --green-l:#e9f7f1; --orange:#f5a25d;
+  --line:#f3e8ea; --radius:16px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--text); font-size:15px; line-height:1.5;
+  max-width:520px; margin:0 auto; padding-bottom:calc(76px + var(--safe-b));
+}
+.page{display:none; padding:14px 14px 8px}
+.page.active{display:block}
+/* ===== 顶部 ===== */
+.header{display:flex; align-items:center; justify-content:space-between; padding:16px 16px 6px}
+.header h1{font-size:19px; font-weight:700}
+.header .baby{font-size:12px; color:var(--sub)}
+/* ===== 倒计时卡 ===== */
+.timer-card{
+  background:linear-gradient(135deg,#f2789f,#f5999f 55%,#f7b3a0);
+  border-radius:var(--radius); color:#fff; padding:22px 18px 18px; text-align:center;
+  box-shadow:0 8px 20px rgba(242,120,159,.25); position:relative; overflow:hidden;
+}
+.timer-card .label{font-size:13px; opacity:.9}
+.timer-card .time{font-size:52px; font-weight:800; letter-spacing:2px; font-variant-numeric:tabular-nums; margin:4px 0 2px}
+.timer-card .next{font-size:13px; opacity:.92}
+.timer-card.urgent .time{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+/* ===== 快捷按钮 ===== */
+.quick{display:flex; gap:10px; margin-top:12px}
+.quick button{
+  flex:1; border:none; border-radius:var(--radius); padding:16px 0 13px;
+  font-size:16px; font-weight:700; color:#fff; cursor:pointer;
+  box-shadow:0 4px 12px rgba(0,0,0,.10);
+}
+.quick button:active{transform:scale(.97)}
+.btn-feed{background:var(--pink)}
+.btn-diaper{background:var(--blue)}
+.quick .ico{display:block; font-size:22px; margin-bottom:2px}
+/* ===== 今日概览 ===== */
+.today{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px}
+.today .item{background:var(--card); border-radius:14px; padding:12px 4px; text-align:center; border:1px solid var(--line)}
+.today .num{font-size:20px; font-weight:800; font-variant-numeric:tabular-nums}
+.today .cap{font-size:11px; color:var(--sub); margin-top:1px}
+/* ===== 卡片通用 ===== */
+.card{background:var(--card); border-radius:var(--radius); border:1px solid var(--line); padding:14px; margin-top:12px}
+.card h3{font-size:15px; margin-bottom:10px}
+/* ===== 记录列表 ===== */
+.day-title{font-size:14px; font-weight:700; color:var(--sub); margin:16px 4px 8px}
+.rec{
+  display:flex; align-items:center; gap:10px; background:var(--card);
+  border:1px solid var(--line); border-radius:14px; padding:11px 13px; margin-bottom:8px;
+}
+.rec .badge{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.b-feed{background:var(--pink-l)} .b-diaper{background:var(--blue-l)}
+.rec .info{flex:1; min-width:0}
+.rec .t1{font-size:14px; font-weight:600}
+.rec .t2{font-size:12px; color:var(--sub); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.rec .tm{font-size:12px; color:var(--sub); font-variant-numeric:tabular-nums}
+.rec .del{border:none;background:none;color:#ccc;font-size:18px;padding:6px;cursor:pointer}
+.rec .del.edit{font-size:17px;color:#bbb}
+.rec .del:active{color:var(--pink)}
+.empty{text-align:center; color:var(--sub); padding:30px 0; font-size:13px}
+/* ===== 统计 ===== */
+.stat-row{display:flex; justify-content:space-between; padding:9px 2px; border-bottom:1px dashed var(--line); font-size:14px}
+.stat-row:last-child{border-bottom:none}
+.stat-row b{font-variant-numeric:tabular-nums}
+.way-item{padding:8px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.way-item:last-child{border-bottom:none}
+.way-item .wi-top{display:flex;justify-content:space-between;align-items:center}
+.way-item .wi-name{font-weight:600}
+.way-item .wi-val{color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums}
+.way-item .wi-bar{height:6px;background:var(--line);border-radius:4px;margin-top:6px;overflow:hidden}
+.way-item .wi-bar i{display:block;height:100%;border-radius:4px;background:var(--pink)}
+.bar-wrap{display:flex; align-items:flex-end; gap:6px; height:110px; margin-top:6px}
+.bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:4px; height:100%; justify-content:flex-end}
+.bar{width:100%; max-width:26px; background:linear-gradient(180deg,#f2789f,#f7b3a0); border-radius:6px 6px 2px 2px; min-height:3px; position:relative}
+.bar span{position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:10px; color:var(--sub); white-space:nowrap}
+.bar-col .d{font-size:10px; color:var(--sub)}
+/* ===== 表单弹层 ===== */
+.mask{position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; z-index:50; align-items:flex-end; justify-content:center}
+.mask.show{display:flex}
+.sheet{
+  background:#fff; width:100%; max-width:520px; border-radius:20px 20px 0 0;
+  padding:18px 16px calc(20px + var(--safe-b)); animation:up .22s ease;
+}
+@keyframes up{from{transform:translateY(40px);opacity:.5}}
+.sheet h3{font-size:16px; margin-bottom:12px; text-align:center}
+.f-label{font-size:13px; color:var(--sub); margin:12px 0 6px}
+.seg{display:flex; gap:8px; flex-wrap:wrap}
+.seg button{
+  border:1.5px solid var(--line); background:#fff; border-radius:10px;
+  padding:9px 14px; font-size:14px; color:var(--text); cursor:pointer;
+}
+.seg button.on{border-color:var(--pink); background:var(--pink-l); color:var(--pink); font-weight:700}
+.row2{display:flex; gap:10px}
+.row2>div{flex:1}
+input[type=number],input[type=text],input[type=time],input[type=datetime-local]{
+  width:100%; border:1.5px solid var(--line); border-radius:10px; padding:10px 12px;
+  font-size:16px; font-family:inherit; background:#fff; color:var(--text); outline:none;
+}
+input:focus{border-color:var(--pink)}
+.stepper{display:flex; align-items:center; gap:0; border:1.5px solid var(--line); border-radius:10px; overflow:hidden}
+.stepper button{flex:0 0 46px; border:none; background:var(--pink-l); color:var(--pink); font-size:20px; height:44px; cursor:pointer}
+.stepper input{border:none; border-radius:0; text-align:center; height:44px}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sheet .ok{
+  width:100%; margin-top:18px; border:none; background:var(--pink); color:#fff;
+  border-radius:12px; padding:14px 0; font-size:16px; font-weight:700; cursor:pointer;
+}
+.sheet .cancel{width:100%; margin-top:8px; border:none; background:none; color:var(--sub); padding:10px 0; font-size:14px}
+/* ===== 设置 ===== */
+.set-row{display:flex; justify-content:space-between; align-items:center; padding:13px 2px; border-bottom:1px solid var(--line); font-size:14px}
+.set-row:last-child{border-bottom:none}
+.set-row .desc{font-size:12px; color:var(--sub)}
+.set-row select{border:1.5px solid var(--line); border-radius:8px; padding:6px 8px; font-size:14px; background:#fff; font-family:inherit}
+.switch{position:relative; width:48px; height:28px; flex-shrink:0}
+.switch input{opacity:0; width:0; height:0}
+.slider{position:absolute; inset:0; background:#ddd; border-radius:14px; transition:.2s; cursor:pointer}
+.slider:before{content:""; position:absolute; width:22px; height:22px; border-radius:50%; background:#fff; top:3px; left:3px; transition:.2s}
+.switch input:checked+.slider{background:var(--green)}
+.switch input:checked+.slider:before{transform:translateX(20px)}
+.btn-sm{border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:8px 14px; font-size:13px; color:var(--text); cursor:pointer}
+.btn-sm.warn{color:#e05d5d; border-color:#f3d6d6}
+/* ===== 底部导航 ===== */
+.tabbar{
+  position:fixed; bottom:0; left:0; right:0; max-width:520px; margin:0 auto;
+  background:#fff; border-top:1px solid var(--line); display:flex;
+  padding:8px 0 calc(8px + var(--safe-b)); z-index:40;
+}
+.tabbar button{
+  flex:1; border:none; background:none; font-size:11px; color:var(--sub);
+  display:flex; flex-direction:column; align-items:center; gap:2px; cursor:pointer; padding:2px 0;
+}
+.tabbar button .ic{font-size:21px}
+.tabbar button.on{color:var(--pink); font-weight:700}
+/* toast */
+#toast{position:fixed; left:50%; bottom:110px; transform:translateX(-50%); background:rgba(0,0,0,.75); color:#fff; padding:9px 18px; border-radius:20px; font-size:13px; z-index:99; display:none; white-space:nowrap}
+</style>
+</head>
+<body>
+
+<!-- ========== 首页 ========== -->
+<div class="header">
+  <h1>🍼 宝宝喂养助手</h1>
+  <div class="baby" id="babyAge"></div>
+</div>
+
+<div id="page-home" class="page active">
+  <div class="timer-card" id="timerCard">
+    <div class="label" id="timerLabel">距下次喂奶</div>
+    <div class="time" id="timerTime">--:--</div>
+    <div class="next" id="timerNext">记录第一次喂奶后开始计时</div>
+  </div>
+
+  <div class="quick">
+    <button class="btn-feed" onclick="openFeed()"><span class="ico">🍼</span>记一次喂奶</button>
+    <button class="btn-diaper" onclick="openDiaper()"><span class="ico">🧷</span>换尿布</button>
+  </div>
+
+  <div class="today">
+    <div class="item"><div class="num" style="color:var(--pink)" id="stFeed">0</div><div class="cap">喂奶(次)</div></div>
+    <div class="item"><div class="num" style="color:var(--orange)" id="stMl">0</div><div class="cap">奶量(ml)</div></div>
+    <div class="item"><div class="num" style="color:var(--blue)" id="stPee">0</div><div class="cap">小便(次)</div></div>
+    <div class="item"><div class="num" style="color:var(--green)" id="stPoo">0</div><div class="cap">大便(次)</div></div>
+  </div>
+
+  <div class="card">
+    <h3>📋 最近记录</h3>
+    <div id="recentList"></div>
+  </div>
+</div>
+
+<!-- ========== 记录页 ========== -->
+<div id="page-log" class="page">
+  <div class="header" style="padding:0 2px 4px"><h1>📖 全部记录</h1></div>
+  <div id="logList"></div>
+</div>
+
+<!-- ========== 统计页 ========== -->
+<div id="page-stat" class="page">
+  <div class="header" style="padding:0 2px 4px"><h1>📊 统计</h1></div>
+  <div class="card"><h3>今日汇总</h3><div id="statToday"></div></div>
+  <div class="card">
+    <h3>按喂养方式</h3>
+    <div class="seg" id="wayRange" style="margin-bottom:6px">
+      <button class="on" onclick="setWayRange('today',this)">今日</button>
+      <button onclick="setWayRange('d7',this)">近7天</button>
+    </div>
+    <div id="statWay"></div>
+  </div>
+  <div class="card"><h3>近7天喂奶量 (ml)</h3><div class="bar-wrap" id="bar7"></div></div>
+  <div class="card"><h3>近7天汇总</h3><div id="stat7"></div></div>
+</div>
+
+<!-- ========== 设置页 ========== -->
+<div id="page-set" class="page">
+  <div class="header" style="padding:0 2px 4px"><h1>⚙️ 设置</h1></div>
+  <div class="card">
+    <div class="set-row">
+      <div>宝宝生日<div class="desc">用于计算宝宝天数</div></div>
+      <input type="date" id="setBirthday" style="width:150px" onchange="saveSet()">
+    </div>
+    <div class="set-row">
+      <div>喂奶提醒间隔<div class="desc">上次喂奶后多久提醒</div></div>
+      <select id="setInterval" onchange="saveSet();renderAll()">
+        <option value="1.5">1.5 小时</option><option value="2">2 小时</option>
+        <option value="2.5">2.5 小时</option><option value="3" selected>3 小时</option>
+        <option value="3.5">3.5 小时</option><option value="4">4 小时</option>
+      </select>
+    </div>
+    <div class="set-row">
+      <div>到点声音提醒<div class="desc">页面打开时到点响铃</div></div>
+      <label class="switch"><input type="checkbox" id="setSound" checked onchange="saveSet()"><span class="slider"></span></label>
+    </div>
+    <div class="set-row">
+      <div>系统通知<div class="desc">锁屏/后台通知(需授权)</div></div>
+      <button class="btn-sm" onclick="askNotify()">开启</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="set-row">
+      <div>导出完整备份<div class="desc">含全部记录，用于换机/合并</div></div>
+      <button class="btn-sm" onclick="exportJSON()">导出备份</button>
+    </div>
+    <div class="set-row">
+      <div>导入备份（自动合并）<div class="desc">接收另一台手机发来的备份文件</div></div>
+      <button class="btn-sm" onclick="document.getElementById('importFile').click()">选择文件</button>
+    </div>
+    <div class="set-row">
+      <div>导出 CSV<div class="desc">表格形式查看/打印</div></div>
+      <button class="btn-sm" onclick="exportCSV()">导出</button>
+    </div>
+    <div class="set-row">
+      <div>清空数据<div class="desc">删除全部记录，不可恢复</div></div>
+      <button class="btn-sm warn" onclick="clearAll()">清空</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
+  </div>
+  <div class="card" style="font-size:12px;color:var(--sub);line-height:1.8">
+    <b style="color:var(--text)">📱 两台手机如何同步？</b><br>
+    ① 一台手机：设置 → 导出备份（.json 文件）<br>
+    ② 微信/QQ 把文件发给另一台手机<br>
+    ③ 另一台手机收到文件 → 存储到「文件」→ 打开本工具 → 设置 → 导入备份<br>
+    ④ 两边的记录会<b>自动按时间合并，不会重复、不会丢失</b>，之后各自再记，需要时重复上述步骤<br><br>
+    <b style="color:var(--text)">⚠️ 苹果手机注意</b><br>
+    iPhone 上 Safari 浏览器和桌面图标是两个独立的存储空间，数据互不相通。请<b>固定从桌面图标进入</b>使用，不要有时用 Safari 有时用图标。
+  </div>
+</div>
+
+<!-- ========== 底部导航 ========== -->
+<div class="tabbar">
+  <button class="on" data-tab="home" onclick="go('home',this)"><span class="ic">🏠</span>首页</button>
+  <button data-tab="log" onclick="go('log',this)"><span class="ic">📖</span>记录</button>
+  <button data-tab="stat" onclick="go('stat',this)"><span class="ic">📊</span>统计</button>
+  <button data-tab="set" onclick="go('set',this)"><span class="ic">⚙️</span>设置</button>
+</div>
+
+<!-- ========== 喂奶弹层 ========== -->
+<div class="mask" id="maskFeed">
+  <div class="sheet">
+    <h3>🍼 记录喂奶</h3>
+    <div class="f-label">喂养方式</div>
+    <div class="seg" id="feedType">
+      <button class="on" data-v="奶粉">奶粉</button>
+      <button data-v="母乳(左)">母乳·左</button>
+      <button data-v="母乳(右)">母乳·右</button>
+      <button data-v="吸出瓶喂">母乳瓶喂</button>
+    </div>
+    <div class="row2">
+      <div>
+        <div class="f-label">奶量 (ml)</div>
+        <div class="stepper">
+          <button onclick="stepNum('feedMl',-10)">−</button>
+          <input type="number" id="feedMl" value="60" inputmode="numeric">
+          <button onclick="stepNum('feedMl',10)">＋</button>
+        </div>
+      </div>
+      <div>
+        <div class="f-label">时长 (分钟)</div>
+        <div class="stepper">
+          <button onclick="stepNum('feedMin',-5)">−</button>
+          <input type="number" id="feedMin" value="15" inputmode="numeric">
+          <button onclick="stepNum('feedMin',5)">＋</button>
+        </div>
+      </div>
+    </div>
+    <div class="f-label">时间</div>
+    <input type="datetime-local" id="feedTime">
+    <div class="f-label">备注 (选填)</div>
+    <input type="text" id="feedNote" placeholder="例如：吃完睡着了 / 吐了一点">
+    <button class="ok" onclick="saveFeed()">保 存</button>
+    <button class="cancel" onclick="closeSheet('maskFeed')">取消</button>
+  </div>
+</div>
+
+<!-- ========== 尿布弹层 ========== -->
+<div class="mask" id="maskDiaper">
+  <div class="sheet">
+    <h3>🧷 记录换尿布</h3>
+    <div class="f-label">情况</div>
+    <div class="seg" id="diaperType">
+      <button class="on" data-v="小便">💦 小便</button>
+      <button data-v="大便">💩 大便</button>
+      <button data-v="都有">两者都有</button>
+      <button data-v="干净">干爽</button>
+    </div>
+    <div class="f-label">大便性状 (选填，观察宝宝消化情况)</div>
+    <div class="seg" id="pooType">
+      <button data-v="正常金黄">正常金黄</button>
+      <button data-v="偏绿">偏绿</button>
+      <button data-v="偏稀">偏稀</button>
+      <button data-v="偏干">偏干</button>
+      <button data-v="有奶瓣">有奶瓣</button>
+    </div>
+    <div class="f-label">时间</div>
+    <input type="datetime-local" id="diaperTime">
+    <div class="f-label">备注 (选填)</div>
+    <input type="text" id="diaperNote" placeholder="例如：红屁屁涂了护臀膏">
+    <button class="ok" onclick="saveDiaper()">保 存</button>
+    <button class="cancel" onclick="closeSheet('maskDiaper')">取消</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 数据层 ================= */
+var KEY='babycare_v1';
+function load(){ try{return JSON.parse(localStorage.getItem(KEY))||{recs:[],set:{}}}catch(e){return {recs:[],set:{}}} }
+var DB=load();
+if(!DB.set) DB.set={};
+if(!DB.recs) DB.recs=[];
+function persist(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+
+function nowLocal(){ var d=new Date(),p=function(n){return (n<10?'0':'')+n};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes()); }
+function fmtTime(iso){ return iso.slice(11,16); }
+function fmtDate(iso){ return iso.slice(5,10).replace('-','月')+'日'; }
+function todayStr(){ return nowLocal().slice(0,10); }
+function daysAgoStr(n){ var d=new Date(); d.setDate(d.getDate()-n); var p=function(x){return (x<10?'0':'')+x};
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+
+/* ================= 设置 ================= */
+function saveSet(){
+  DB.set.birthday=document.getElementById('setBirthday').value;
+  DB.set.interval=parseFloat(document.getElementById('setInterval').value)||3;
+  DB.set.sound=document.getElementById('setSound').checked;
+  persist(); renderBabyAge();
+}
+function initSet(){
+  var s=DB.set;
+  if(s.birthday) document.getElementById('setBirthday').value=s.birthday;
+  if(s.interval) document.getElementById('setInterval').value=String(s.interval);
+  if(typeof s.sound==='boolean') document.getElementById('setSound').checked=s.sound;
+}
+function renderBabyAge(){
+  var b=DB.set.birthday, el=document.getElementById('babyAge');
+  if(!b){ el.textContent=''; return; }
+  var days=Math.floor((new Date(todayStr())-new Date(b))/86400000);
+  if(days>=0) el.textContent='宝宝 '+days+' 天';
+}
+
+/* ================= 导航 ================= */
+function go(tab,btn){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});
+  document.getElementById('page-'+tab).classList.add('active');
+  document.querySelectorAll('.tabbar button').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+  window.scrollTo(0,0);
+  if(tab==='log') renderLog();
+  if(tab==='stat') renderStat();
+}
+
+/* ================= 弹层 ================= */
+var editingId=null;
+function setSeg(id,val){
+  var seg=document.getElementById(id), hit=false;
+  seg.querySelectorAll('button').forEach(function(x){
+    var on = val!=='' && x.dataset.v===val;
+    x.classList.toggle('on',on); if(on) hit=true;
+  });
+  return hit;
+}
+function openFeed(rec){
+  editingId=rec?rec.id:null;
+  document.querySelector('#maskFeed h3').textContent=rec?'编辑喂奶':'记录喂奶';
+  document.getElementById('feedTime').value=rec?rec.time:nowLocal();
+  document.getElementById('feedMl').value=rec?(rec.ml||0):60;
+  document.getElementById('feedMin').value=rec?(rec.mins||0):15;
+  document.getElementById('feedNote').value=rec?(rec.note||''):'';
+  if(!setSeg('feedType',rec?rec.way:'奶粉')) setSeg('feedType','奶粉');
+  document.getElementById('maskFeed').classList.add('show');
+}
+function openDiaper(rec){
+  editingId=rec?rec.id:null;
+  document.querySelector('#maskDiaper h3').textContent=rec?'编辑换尿布':'记录换尿布';
+  document.getElementById('diaperTime').value=rec?rec.time:nowLocal();
+  document.getElementById('diaperNote').value=rec?(rec.note||''):'';
+  if(!setSeg('diaperType',rec?rec.way:'小便')) setSeg('diaperType','小便');
+  setSeg('pooType',rec?(rec.poo||''):'');
+  document.getElementById('maskDiaper').classList.add('show');
+}
+function editRec(id){
+  var rec=null;
+  for(var i=0;i<DB.recs.length;i++){ if(DB.recs[i].id===id){ rec=DB.recs[i]; break; } }
+  if(!rec) return;
+  if(rec.type==='feed') openFeed(rec); else openDiaper(rec);
+}
+function closeSheet(id){ document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.mask').forEach(function(m){
+  m.addEventListener('click',function(e){ if(e.target===m) m.classList.remove('show'); });
+});
+function segVal(id){ var b=document.querySelector('#'+id+' button.on'); return b?b.dataset.v:''; }
+document.querySelectorAll('.seg').forEach(function(seg){
+  seg.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    seg.querySelectorAll('button').forEach(function(x){x.classList.remove('on')});
+    b.classList.add('on');
+  });
+});
+function stepNum(id,d){ var el=document.getElementById(id); var v=parseInt(el.value||0)+d; el.value=Math.max(0,v); }
+
+/* ================= 保存记录 ================= */
+function saveFeed(){
+  var rec={ type:'feed', way:segVal('feedType'),
+    ml:parseInt(document.getElementById('feedMl').value||0),
+    mins:parseInt(document.getElementById('feedMin').value||0),
+    time:document.getElementById('feedTime').value||nowLocal(),
+    note:document.getElementById('feedNote').value.trim(),
+    u:Date.now() };
+  if(!rec.ml && !rec.mins){ toast('请填写奶量或时长'); return; }
+  if(editingId!==null){
+    var f=findRec(editingId); if(f){ for(var k in rec) f[k]=rec[k]; }
+    editingId=null;
+  }else{
+    rec.id=Date.now(); DB.recs.push(rec);
+  }
+  persist(); closeSheet('maskFeed');
+  resetRemind(); renderAll(); toast('已保存 ✓');
+}
+function saveDiaper(){
+  var rec={ type:'diaper', way:segVal('diaperType'),
+    poo:segVal('pooType'),
+    time:document.getElementById('diaperTime').value||nowLocal(),
+    note:document.getElementById('diaperNote').value.trim(),
+    u:Date.now() };
+  if(editingId!==null){
+    var f=findRec(editingId); if(f){ for(var k in rec) f[k]=rec[k]; }
+    editingId=null;
+  }else{
+    rec.id=Date.now(); DB.recs.push(rec);
+  }
+  persist(); closeSheet('maskDiaper');
+  renderAll(); toast('已保存 ✓');
+}
+function findRec(id){
+  for(var i=0;i<DB.recs.length;i++){ if(DB.recs[i].id===id) return DB.recs[i]; }
+  return null;
+}
+function delRec(id){
+  if(!confirm('删除这条记录？')) return;
+  DB.recs=DB.recs.filter(function(r){return r.id!==id});
+  if(!DB.del) DB.del=[];
+  DB.del.push({id:id,u:Date.now()});
+  if(DB.del.length>300) DB.del=DB.del.slice(-300);
+  persist(); renderAll();
+}
+
+/* ================= 渲染 ================= */
+function feedIcon(way){
+  if(way.indexOf('母乳')===0) return '🤱';
+  if(way==='吸出瓶喂') return '🍼';
+  return '🍼';
+}
+function recHtml(r){
+  var badge, t1, t2;
+  if(r.type==='feed'){
+    badge='<div class="badge b-feed">'+feedIcon(r.way)+'</div>';
+    t1=r.way+(r.ml?' · '+r.ml+'ml':'')+(r.mins?' · '+r.mins+'分钟':'');
+    t2=r.note||'';
+  }else{
+    badge='<div class="badge b-diaper">'+(r.way==='大便'?'💩':'🧷')+'</div>';
+    t1='换尿布 · '+r.way+(r.poo?' · '+r.poo:'');
+    t2=r.note||'';
+  }
+  return '<div class="rec" onclick="editRec('+r.id+')">'+badge+
+    '<div class="info"><div class="t1">'+t1+'</div>'+(t2?'<div class="t2">'+esc(t2)+'</div>':'')+'</div>'+
+    '<div class="tm">'+fmtTime(r.time)+'</div>'+
+    '<button class="del edit" onclick="event.stopPropagation();editRec('+r.id+')">✎</button>'+
+    '<button class="del" onclick="event.stopPropagation();delRec('+r.id+')">✕</button></div>';
+}
+function esc(s){ return s.replace(/[<>&"]/g,function(c){return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c];}); }
+function recsSorted(){ return DB.recs.slice().sort(function(a,b){return b.time.localeCompare(a.time);}); }
+
+function renderRecent(){
+  var list=recsSorted().slice(0,6), el=document.getElementById('recentList');
+  el.innerHTML=list.length?list.map(recHtml).join(''):'<div class="empty">还没有记录，点击上方按钮开始吧</div>';
+}
+function renderLog(){
+  var el=document.getElementById('logList'), recs=recsSorted(), html='';
+  if(!recs.length){ el.innerHTML='<div class="empty">还没有记录</div>'; return; }
+  var curDay='';
+  recs.forEach(function(r){
+    var d=r.time.slice(0,10);
+    if(d!==curDay){ curDay=d; html+='<div class="day-title">'+dayTitle(d)+'</div>'; }
+    html+=recHtml(r);
+  });
+  el.innerHTML=html;
+}
+function dayTitle(d){
+  var t=todayStr();
+  if(d===t) return '今天';
+  if(d===daysAgoStr(1)) return '昨天';
+  return fmtDate(d);
+}
+function dayStats(day){
+  var s={feed:0,ml:0,pee:0,poo:0};
+  DB.recs.forEach(function(r){
+    if(r.time.slice(0,10)!==day) return;
+    if(r.type==='feed'){ s.feed++; s.ml+=r.ml||0; }
+    else{ if(r.way==='小便'||r.way==='都有') s.pee++; if(r.way==='大便'||r.way==='都有') s.poo++; }
+  });
+  return s;
+}
+function renderToday(){
+  var s=dayStats(todayStr());
+  document.getElementById('stFeed').textContent=s.feed;
+  document.getElementById('stMl').textContent=s.ml;
+  document.getElementById('stPee').textContent=s.pee;
+  document.getElementById('stPoo').textContent=s.poo;
+}
+function renderStat(){
+  var s=dayStats(todayStr());
+  document.getElementById('statToday').innerHTML=
+    '<div class="stat-row"><span>喂奶次数</span><b>'+s.feed+' 次</b></div>'+
+    '<div class="stat-row"><span>总奶量</span><b>'+s.ml+' ml</b></div>'+
+    '<div class="stat-row"><span>小便次数</span><b>'+s.pee+' 次</b></div>'+
+    '<div class="stat-row"><span>大便次数</span><b>'+s.poo+' 次</b></div>';
+  // 近7天柱状图
+  var days=[], i, html='', max=1;
+  for(i=6;i>=0;i--){ var ds=daysAgoStr(i); var st=dayStats(ds); days.push({d:ds,ml:st.ml,feed:st.feed,pee:st.pee,poo:st.poo}); if(st.ml>max)max=st.ml; }
+  days.forEach(function(x){
+    var h=Math.round(x.ml/max*80);
+    html+='<div class="bar-col"><div class="bar" style="height:'+Math.max(h,3)+'px"><span>'+(x.ml||'')+'</span></div><div class="d">'+x.d.slice(5).replace('-','/')+'</div></div>';
+  });
+  document.getElementById('bar7').innerHTML=html;
+  var tf=0,tm=0,tp=0,tpo=0;
+  days.forEach(function(x){tf+=x.feed;tm+=x.ml;tp+=x.pee;tpo+=x.poo;});
+  document.getElementById('stat7').innerHTML=
+    '<div class="stat-row"><span>喂奶次数</span><b>'+tf+' 次（日均 '+(tf/7).toFixed(1)+'）</b></div>'+
+    '<div class="stat-row"><span>总奶量</span><b>'+tm+' ml（日均 '+Math.round(tm/7)+'）</b></div>'+
+    '<div class="stat-row"><span>小便次数</span><b>'+tp+' 次</b></div>'+
+    '<div class="stat-row"><span>大便次数</span><b>'+tpo+' 次</b></div>';
+  renderWayStat();
+}
+/* ===== 按喂养方式统计 ===== */
+var wayRange='today';
+var WAYS=['奶粉','母乳(左)','母乳(右)','吸出瓶喂'];
+var WAY_NAMES={'奶粉':'🍼 奶粉','母乳(左)':'🤱 母乳·左','母乳(右)':'🤱 母乳·右','吸出瓶喂':'🍼 母乳瓶喂'};
+function setWayRange(r,btn){
+  wayRange=r;
+  var bs=document.getElementById('wayRange').children;
+  for(var i=0;i<bs.length;i++) bs[i].classList.remove('on');
+  btn.classList.add('on');
+  renderWayStat();
+}
+function renderWayStat(){
+  var el=document.getElementById('statWay'); if(!el) return;
+  var days=[];
+  if(wayRange==='today'){ days=[todayStr()]; }
+  else{ for(var i=6;i>=0;i--) days.push(daysAgoStr(i)); }
+  var st={}; WAYS.forEach(function(w){ st[w]={cnt:0,ml:0,mins:0}; });
+  var total=0;
+  DB.recs.forEach(function(r){
+    if(r.type!=='feed' || days.indexOf(r.time.slice(0,10))<0) return;
+    if(!st[r.way]) st[r.way]={cnt:0,ml:0,mins:0};
+    st[r.way].cnt++; st[r.way].ml+=r.ml||0; st[r.way].mins+=r.mins||0;
+    total++;
+  });
+  if(!total){ el.innerHTML='<div style="text-align:center;color:var(--sub);font-size:13px;padding:8px 0">暂无喂奶记录</div>'; return; }
+  var html='';
+  WAYS.forEach(function(w){
+    var s=st[w]; if(!s.cnt) return;
+    var pct=Math.round(s.cnt/total*100);
+    var detail=[];
+    if(s.ml) detail.push(s.ml+' ml');
+    if(s.mins) detail.push(s.mins+' 分钟');
+    html+='<div class="way-item">'+
+      '<div class="wi-top"><span class="wi-name">'+(WAY_NAMES[w]||w)+'</span>'+
+      '<span class="wi-val">'+s.cnt+' 次'+(detail.length?'（'+detail.join('，')+'）':'')+'</span></div>'+
+      '<div class="wi-bar"><i style="width:'+pct+'%"></i></div>'+
+      '</div>';
+  });
+  if(!html) html='<div style="text-align:center;color:var(--sub);font-size:13px;padding:8px 0">暂无喂奶记录</div>';
+  el.innerHTML=html;
+}
+function renderAll(){ renderToday(); renderRecent(); renderTimer(); if(document.getElementById('page-log').classList.contains('active'))renderLog(); if(document.getElementById('page-stat').classList.contains('active'))renderStat(); }
+
+/* ================= 倒计时提醒 ================= */
+var reminded=false;
+function resetRemind(){ reminded=false; }
+function lastFeed(){
+  var last=null;
+  DB.recs.forEach(function(r){ if(r.type==='feed' && (!last || r.time>last)) last=r.time; });
+  return last;
+}
+function renderTimer(){
+  var card=document.getElementById('timerCard'),
+      tEl=document.getElementById('timerTime'),
+      nEl=document.getElementById('timerNext'),
+      lEl=document.getElementById('timerLabel');
+  var last=lastFeed();
+  if(!last){ tEl.textContent='--:--'; nEl.textContent='记录第一次喂奶后开始计时'; card.classList.remove('urgent'); return; }
+  var interval=(DB.set.interval||3)*3600000;
+  var due=new Date(last).getTime()+interval;
+  var diff=due-Date.now();
+  if(diff<=0){
+    card.classList.add('urgent');
+    tEl.textContent='该喂奶啦';
+    lEl.textContent='⏰ 喂奶提醒';
+    nEl.textContent='上次喂奶 '+fmtTime(last)+'，已过 '+Math.floor(-diff/60000)+' 分钟';
+    if(!reminded){ reminded=true; fireRemind('该喂奶啦！上次喂奶是 '+fmtTime(last)); }
+  }else{
+    card.classList.remove('urgent');
+    lEl.textContent='距下次喂奶';
+    var m=Math.floor(diff/60000), h=Math.floor(m/60); m=m%60;
+    tEl.textContent=(h>0?h+':':'')+(h>0&&m<10?'0':'')+m+(h>0?'':'分');
+    var d=new Date(due), p=function(x){return (x<10?'0':'')+x};
+    nEl.textContent='下次喂奶时间 '+p(d.getHours())+':'+p(d.getMinutes())+'（上次 '+fmtTime(last)+'）';
+  }
+}
+function fireRemind(msg){
+  toast(msg);
+  if(DB.set.sound!==false){
+    try{ beep(); setTimeout(beep,600); setTimeout(beep,1200); }catch(e){}
+  }
+  if(navigator.vibrate) navigator.vibrate([300,150,300,150,300]);
+  if(window.Notification && Notification.permission==='granted'){
+    try{ new Notification('🍼 宝宝喂养助手', {body:msg}); }catch(e){}
+  }
+}
+var actx=null;
+function beep(){
+  if(!actx) actx=new (window.AudioContext||window.webkitAudioContext)();
+  var o=actx.createOscillator(), g=actx.createGain();
+  o.connect(g); g.connect(actx.destination);
+  o.frequency.value=880; o.type='sine';
+  g.gain.setValueAtTime(.3,actx.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.45);
+  o.start(); o.stop(actx.currentTime+.45);
+}
+function askNotify(){
+  if(!window.Notification){ toast('当前浏览器不支持通知'); return; }
+  Notification.requestPermission().then(function(p){
+    toast(p==='granted'?'通知已开启 ✓':'未开启通知');
+  });
+}
+/* 页面可见时恢复提醒状态 */
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden && actx&&actx.state==='suspended') actx.resume();
+});
+
+/* ================= 导出/清空 ================= */
+function exportCSV(){
+  if(!DB.recs.length){ toast('暂无记录'); return; }
+  var rows=[['时间','类型','方式','奶量ml','时长分钟','大便性状','备注']];
+  DB.recs.slice().sort(function(a,b){return a.time.localeCompare(b.time)}).forEach(function(r){
+    rows.push([r.time.replace('T',' '), r.type==='feed'?'喂奶':'换尿布', r.way||'',
+      r.type==='feed'?(r.ml||''):'', r.type==='feed'?(r.mins||''):'',
+      r.poo||'', r.note||'']);
+  });
+  var csv='\uFEFF'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='宝宝喂养记录_'+todayStr()+'.csv'; a.click();
+  toast('已导出 CSV ✓');
+}
+function clearAll(){
+  if(!confirm('确定清空全部记录？此操作不可恢复！')) return;
+  if(!confirm('再次确认：真的要清空所有数据吗？建议先导出备份。')) return;
+  DB.recs=[]; DB.del=[]; persist(); resetRemind(); renderAll(); toast('已清空');
+}
+
+/* ================= 备份导出/导入合并 ================= */
+function ru(r){ return r.u || r.id || 0; } /* 记录最后更新时间 */
+function exportJSON(){
+  var data={ app:'babycare', v:1, exported:new Date().toISOString(),
+    recs:DB.recs, del:DB.del||[],
+    set:{ birthday:DB.set.birthday||'', interval:DB.set.interval||3 } };
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  a.download='宝宝喂养备份_'+todayStr()+'.json'; a.click();
+  toast('备份已导出，发给另一台手机即可');
+}
+function importJSON(input){
+  var file=input.files&&input.files[0]; input.value='';
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var data;
+    try{ data=JSON.parse(reader.result); }catch(e){ toast('文件格式不对，导入失败'); return; }
+    if(!data||!data.app||!Array.isArray(data.recs)){ toast('这不是本工具的备份文件'); return; }
+    var res=mergeData(data);
+    persist(); resetRemind(); renderAll();
+    toast('导入成功：新增 '+res.added+' 条，更新 '+res.updated+' 条');
+  };
+  reader.readAsText(file,'utf-8');
+}
+function mergeData(data){
+  var i, r;
+  /* 1. 合并双方删除标记（记录级墓碑） */
+  var delMap={};
+  (DB.del||[]).forEach(function(d){ delMap[d.id]=d.u; });
+  (data.del||[]).forEach(function(d){ if(!delMap[d.id]||d.u>delMap[d.id]) delMap[d.id]=d.u; });
+  /* 2. 本地记录建索引，跳过已被（对方）删除的 */
+  var map={};
+  for(i=0;i<DB.recs.length;i++){
+    r=DB.recs[i];
+    if(delMap[r.id] && delMap[r.id]>=ru(r)) continue;
+    map[r.id]=r;
+  }
+  /* 3. 合并导入记录：新增或更新 */
+  var added=0, updated=0;
+  for(i=0;i<data.recs.length;i++){
+    r=data.recs[i];
+    if(!r||!r.id||!r.time) continue;
+    if(delMap[r.id] && delMap[r.id]>=ru(r)) continue;
+    var local=map[r.id];
+    if(!local){ map[r.id]=r; added++; }
+    else if(ru(r)>ru(local)){ map[r.id]=r; updated++; }
+  }
+  DB.recs=Object.keys(map).map(function(k){return map[k];});
+  /* 4. 持久化删除标记 */
+  var newDel=[];
+  Object.keys(delMap).forEach(function(k){ newDel.push({id:Number(k),u:delMap[k]}); });
+  DB.del=newDel.slice(-300);
+  /* 设置：本机为空则采用导入值 */
+  if(!DB.set.birthday && data.set && data.set.birthday){ DB.set.birthday=data.set.birthday; initSet(); renderBabyAge(); }
+  return {added:added, updated:updated};
+}
+
+/* ================= toast ================= */
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block';
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.style.display='none'},2200);
+}
+
+/* ================= 启动 ================= */
+initSet(); renderBabyAge(); renderAll();
+setInterval(renderTimer, 5000);
+renderTimer();
+</script>
+</body>
+</html>
